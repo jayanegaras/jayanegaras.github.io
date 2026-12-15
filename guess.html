@@ -1,0 +1,2571 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guess Me — Game Tebak Lagu Instan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ==================== CSS VARIABLES & RESET ==================== */
+      :root {
+        --bg-base: #121212;
+        --bg-elevated: #181818;
+        --bg-card: #222222;
+        --bg-card-hover: #2c2c2c;
+        --bg-input: #101010;
+        --spotify-green: #1db954;
+        --spotify-green-hover: #1ed760;
+        --spotify-green-glow: rgba(29, 185, 84, 0.35);
+        --text-primary: #ffffff;
+        --text-secondary: #b3b3b3;
+        --text-muted: #727272;
+        --danger: #f15e6c;
+        --danger-bg: rgba(241, 94, 108, 0.16);
+        --warning: #ffa42b;
+        --warning-bg: rgba(255, 164, 43, 0.16);
+        --border-subtle: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.16);
+        --radius-sm: 10px;
+        --radius-md: 16px;
+        --radius-lg: 24px;
+        --radius-pill: 9999px;
+        --transition-fast: 0.18s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --transition-smooth: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        min-height: 100vh;
+        background-color: var(--bg-base);
+        background-image:
+          radial-gradient(
+            circle at 50% 0%,
+            rgba(29, 185, 84, 0.14) 0%,
+            transparent 52%
+          ),
+          linear-gradient(180deg, #1b1b1b 0%, #121212 40%, #090909 100%);
+        color: var(--text-primary);
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        line-height: 1.5;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg-base);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #333333;
+        border-radius: var(--radius-pill);
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #555555;
+      }
+
+      /* ==================== KEYFRAME ANIMATIONS ==================== */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(18px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes popIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.85);
+        }
+        70% {
+          transform: scale(1.03);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes spinVinyl {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes pulseRing {
+        0% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(29, 185, 84, 0.55);
+        }
+        70% {
+          transform: scale(1);
+          box-shadow: 0 0 0 16px rgba(29, 185, 84, 0);
+        }
+        100% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(29, 185, 84, 0);
+        }
+      }
+
+      @keyframes eqBounce {
+        0%,
+        100% {
+          transform: scaleY(0.2);
+        }
+        50% {
+          transform: scaleY(1);
+        }
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+
+      @keyframes shakeWrong {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-8px);
+        }
+        40% {
+          transform: translateX(8px);
+        }
+        60% {
+          transform: translateX(-5px);
+        }
+        80% {
+          transform: translateX(5px);
+        }
+      }
+
+      @keyframes spinLoader {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes confettiFall {
+        0% {
+          opacity: 1;
+          transform: translateY(-10px) rotate(0deg) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(140px) rotate(540deg) scale(0.6);
+        }
+      }
+
+      /* ==================== LAYOUT SHELL ==================== */
+      .app-wrapper {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      /* Header */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(18, 18, 18, 0.85);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .navbar-inner {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+        transition: transform var(--transition-fast);
+      }
+
+      .brand-btn:hover {
+        transform: scale(1.02);
+      }
+
+      .brand-logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--spotify-green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 18px var(--spotify-green-glow);
+        flex-shrink: 0;
+        transition: background var(--transition-fast);
+      }
+
+      .brand-btn:hover .brand-logo {
+        background: var(--spotify-green-hover);
+      }
+
+      .brand-title {
+        font-size: 1.15rem;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        display: block;
+        line-height: 1.1;
+      }
+
+      .brand-subtitle {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--spotify-green);
+        display: block;
+        margin-top: 2px;
+      }
+
+      /* HUD Scoreboard */
+      .hud-board {
+        display: none;
+        align-items: center;
+        gap: 16px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
+        padding: 8px 18px;
+        border-radius: var(--radius-pill);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        animation: popIn 0.3s ease;
+      }
+
+      .hud-board.visible {
+        display: flex;
+      }
+
+      .hud-item {
+        text-align: center;
+      }
+
+      .hud-label {
+        font-size: 0.62rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-secondary);
+        display: block;
+      }
+
+      .hud-val {
+        font-size: 0.92rem;
+        font-weight: 800;
+      }
+
+      .hud-val.green {
+        color: var(--spotify-green);
+      }
+      .hud-val.amber {
+        color: var(--warning);
+      }
+
+      .hud-divider {
+        width: 1px;
+        height: 22px;
+        background: var(--border-strong);
+      }
+
+      /* Volume Control */
+      .volume-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        padding: 7px 14px;
+        border-radius: var(--radius-pill);
+      }
+
+      .volume-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 74px;
+        height: 4px;
+        background: #3e3e3e;
+        border-radius: var(--radius-pill);
+        outline: none;
+      }
+
+      .volume-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--spotify-green);
+        cursor: pointer;
+        transition: transform var(--transition-fast);
+      }
+
+      .volume-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.25);
+        background: var(--spotify-green-hover);
+      }
+
+      /* Main Stage */
+      .main-container {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px 40px;
+      }
+
+      .screen-card {
+        width: 100%;
+        max-width: 640px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        animation: fadeUp var(--transition-smooth);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* ==================== LOBBY SCREEN ==================== */
+      .lobby-header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      .pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 14px;
+        border-radius: var(--radius-pill);
+        background: rgba(29, 185, 84, 0.14);
+        color: var(--spotify-green);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+
+      .lobby-title {
+        font-size: 1.85rem;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        margin-bottom: 6px;
+      }
+
+      .lobby-desc {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-label {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+      }
+
+      .chips-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip-btn {
+        padding: 8px 15px;
+        border-radius: var(--radius-pill);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-size: 0.8rem;
+        font-weight: 700;
+        border: 1px solid transparent;
+        transition: all var(--transition-fast);
+      }
+
+      .chip-btn:hover {
+        background: var(--bg-card-hover);
+        transform: translateY(-1px);
+      }
+
+      .chip-btn.active {
+        background: var(--spotify-green);
+        color: #000000;
+        box-shadow: 0 4px 14px var(--spotify-green-glow);
+      }
+
+      .input-wrapper {
+        position: relative;
+      }
+
+      .text-input {
+        width: 100%;
+        background: var(--bg-card);
+        border: 1.5px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 14px 64px 14px 16px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        transition:
+          border-color var(--transition-fast),
+          box-shadow var(--transition-fast);
+      }
+
+      .text-input:focus {
+        outline: none;
+        border-color: var(--spotify-green);
+        box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.18);
+      }
+
+      .clear-input-btn {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        padding: 4px 8px;
+        border-radius: var(--radius-sm);
+      }
+
+      .clear-input-btn:hover {
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .settings-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .setting-box {
+        background: rgba(34, 34, 34, 0.65);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 14px;
+      }
+
+      .year-inputs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .year-input {
+        width: 100%;
+        background: var(--bg-input);
+        border: 1.5px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 9px 6px;
+        text-align: center;
+        font-size: 0.92rem;
+        font-weight: 800;
+      }
+
+      .year-input:focus {
+        outline: none;
+        border-color: var(--spotify-green);
+      }
+
+      .rounds-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .round-btn {
+        padding: 9px 0;
+        border-radius: var(--radius-sm);
+        background: var(--bg-input);
+        border: 1.5px solid var(--border-subtle);
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: var(--text-secondary);
+        transition: all var(--transition-fast);
+      }
+
+      .round-btn:hover {
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+
+      .round-btn.active {
+        background: var(--spotify-green);
+        color: #000000;
+        border-color: var(--spotify-green);
+      }
+
+      .rules-banner {
+        background: var(--bg-input);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        margin-bottom: 22px;
+      }
+
+      .tier-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-weight: 700;
+      }
+
+      .tier-5 {
+        color: var(--spotify-green);
+      }
+      .tier-10 {
+        color: #38bdf8;
+      }
+      .tier-15 {
+        color: var(--warning);
+      }
+      .tier-30 {
+        color: #fb923c;
+      }
+
+      .primary-cta-btn {
+        width: 100%;
+        padding: 16px 24px;
+        border-radius: var(--radius-pill);
+        background: var(--spotify-green);
+        color: #000000;
+        font-size: 1rem;
+        font-weight: 900;
+        letter-spacing: 0.03em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 8px 26px var(--spotify-green-glow);
+        transition:
+          transform var(--transition-fast),
+          background var(--transition-fast),
+          box-shadow var(--transition-fast);
+      }
+
+      .primary-cta-btn:hover:not(:disabled) {
+        background: var(--spotify-green-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(29, 185, 84, 0.48);
+      }
+
+      .primary-cta-btn:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border: 2.5px solid #000000;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: spinLoader 0.75s linear infinite;
+      }
+
+      /* ==================== GAMEPLAY SCREEN ==================== */
+      .game-top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 22px;
+      }
+
+      .stage-pill {
+        padding: 6px 14px;
+        border-radius: var(--radius-pill);
+        background: rgba(29, 185, 84, 0.16);
+        border: 1px solid rgba(29, 185, 84, 0.35);
+        color: var(--spotify-green);
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .potential-pts {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+
+      .potential-pts strong {
+        color: var(--spotify-green);
+        font-weight: 900;
+        font-size: 0.98rem;
+      }
+
+      /* Vinyl Turntable & Reveal Visual */
+      .turntable-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 22px;
+        position: relative;
+      }
+
+      .vinyl-container {
+        position: relative;
+        width: 176px;
+        height: 176px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .vinyl-disc {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: repeating-radial-gradient(
+          circle at center,
+          #141414 0px,
+          #141414 3px,
+          #222222 4px,
+          #161616 5px
+        );
+        border: 4px solid rgba(255, 255, 255, 0.12);
+        box-shadow:
+          0 16px 40px rgba(0, 0, 0, 0.8),
+          inset 0 0 20px rgba(0, 0, 0, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: spinVinyl 6s linear infinite;
+        animation-play-state: paused;
+        position: relative;
+      }
+
+      .vinyl-disc.playing {
+        animation-play-state: running;
+      }
+
+      /* Vinyl light sheen reflection */
+      .vinyl-disc::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 45deg,
+          transparent 0deg,
+          rgba(255, 255, 255, 0.09) 35deg,
+          transparent 70deg,
+          transparent 180deg,
+          rgba(255, 255, 255, 0.09) 215deg,
+          transparent 250deg
+        );
+        pointer-events: none;
+      }
+
+      .vinyl-label {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: var(--spotify-green);
+        border: 4px solid #111111;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 16px var(--spotify-green-glow);
+        z-index: 2;
+      }
+
+      /* Animated Equalizer inside Vinyl */
+      .eq-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        height: 22px;
+      }
+
+      .eq-bar {
+        width: 3.5px;
+        height: 100%;
+        background: #000000;
+        border-radius: 2px;
+        transform: scaleY(0.25);
+        transform-origin: bottom;
+        transition: transform 0.2s ease;
+      }
+
+      .vinyl-disc.playing .eq-bar:nth-child(1) {
+        animation: eqBounce 0.55s ease-in-out infinite;
+      }
+      .vinyl-disc.playing .eq-bar:nth-child(2) {
+        animation: eqBounce 0.4s ease-in-out infinite 0.12s;
+      }
+      .vinyl-disc.playing .eq-bar:nth-child(3) {
+        animation: eqBounce 0.65s ease-in-out infinite 0.04s;
+      }
+      .vinyl-disc.playing .eq-bar:nth-child(4) {
+        animation: eqBounce 0.48s ease-in-out infinite 0.2s;
+      }
+      .vinyl-disc.playing .eq-bar:nth-child(5) {
+        animation: eqBounce 0.52s ease-in-out infinite 0.08s;
+      }
+
+      /* Tonearm Decorative SVG */
+      .tonearm {
+        position: absolute;
+        top: -8px;
+        right: -14px;
+        width: 58px;
+        height: 95px;
+        transform-origin: 42px 16px;
+        transform: rotate(-24deg);
+        transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        pointer-events: none;
+        z-index: 5;
+        filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6));
+      }
+
+      .tonearm.active {
+        transform: rotate(4deg);
+      }
+
+      .album-reveal-img {
+        width: 176px;
+        height: 176px;
+        border-radius: var(--radius-md);
+        object-fit: cover;
+        border: 2px solid var(--border-strong);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+        animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .reveal-details {
+        text-align: center;
+        animation: fadeUp 0.35s ease;
+        max-width: 92%;
+      }
+
+      .status-tag {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: var(--radius-pill);
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 6px;
+      }
+
+      .status-tag.win {
+        background: rgba(29, 185, 84, 0.2);
+        color: var(--spotify-green);
+      }
+
+      .status-tag.lose {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+
+      .reveal-song-title {
+        font-size: 1.35rem;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+      }
+
+      .reveal-song-meta {
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        margin-top: 3px;
+      }
+
+      /* Audio Player Bar & Controls */
+      .player-panel {
+        background: var(--bg-input);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        margin-bottom: 22px;
+      }
+
+      .progress-track {
+        position: relative;
+        width: 100%;
+        height: 10px;
+        background: #2a2a2a;
+        border-radius: var(--radius-pill);
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+
+      .progress-unlocked {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.16);
+        transition: width 0.35s ease;
+      }
+
+      .progress-fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(
+          90deg,
+          var(--spotify-green),
+          #4ade80,
+          var(--spotify-green)
+        );
+        background-size: 200% 100%;
+        animation: shimmer 2s linear infinite;
+        border-radius: var(--radius-pill);
+        transition: width 0.08s linear;
+      }
+
+      /* Stage tick markers on progress bar */
+      .tick-mark {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 2;
+      }
+
+      .time-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        margin-bottom: 14px;
+      }
+
+      .time-labels .highlight {
+        color: var(--spotify-green);
+      }
+
+      .player-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .btn-play-clip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: var(--radius-pill);
+        background: var(--spotify-green);
+        color: #000000;
+        font-size: 0.85rem;
+        font-weight: 800;
+        transition: all var(--transition-fast);
+      }
+
+      .btn-play-clip:hover {
+        background: var(--spotify-green-hover);
+        transform: scale(1.03);
+      }
+
+      .btn-play-clip.pulsing {
+        animation: pulseRing 1.8s infinite;
+      }
+
+      .btn-extend-clip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        border-radius: var(--radius-pill);
+        background: var(--warning-bg);
+        border: 1px solid rgba(255, 164, 43, 0.45);
+        color: var(--warning);
+        font-size: 0.82rem;
+        font-weight: 800;
+        transition: all var(--transition-fast);
+      }
+
+      .btn-extend-clip:hover {
+        background: rgba(255, 164, 43, 0.25);
+        transform: translateY(-1px);
+      }
+
+      /* Multiple Choice Options */
+      .options-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .skip-link {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        text-decoration: underline;
+        transition: color var(--transition-fast);
+      }
+
+      .skip-link:hover {
+        color: var(--danger);
+      }
+
+      .options-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .choice-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        background: var(--bg-card);
+        border: 1.5px solid var(--border-subtle);
+        transition: all var(--transition-fast);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .choice-btn:hover:not(:disabled) {
+        background: var(--bg-card-hover);
+        border-color: rgba(29, 185, 84, 0.55);
+        transform: translateY(-2px);
+      }
+
+      .choice-key {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all var(--transition-fast);
+      }
+
+      .choice-btn:hover:not(:disabled) .choice-key {
+        background: var(--spotify-green);
+        color: #000000;
+      }
+
+      .choice-info {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .choice-title {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+      }
+
+      .choice-artist {
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+        margin-top: 2px;
+      }
+
+      /* Choice Reveal States */
+      .choice-btn.correct {
+        background: var(--spotify-green) !important;
+        border-color: var(--spotify-green) !important;
+        box-shadow: 0 6px 22px var(--spotify-green-glow);
+        animation: popIn 0.35s ease;
+      }
+
+      .choice-btn.correct .choice-title,
+      .choice-btn.correct .choice-artist {
+        color: #000000 !important;
+      }
+
+      .choice-btn.correct .choice-key {
+        background: #000000 !important;
+        color: var(--spotify-green) !important;
+      }
+
+      .choice-btn.wrong {
+        background: var(--danger-bg) !important;
+        border-color: var(--danger) !important;
+        animation: shakeWrong 0.42s ease;
+      }
+
+      .choice-btn.dimmed {
+        opacity: 0.38;
+      }
+
+      .next-round-wrap {
+        margin-top: 18px;
+        animation: fadeUp 0.3s ease;
+      }
+
+      /* ==================== RESULT SCREEN ==================== */
+      .result-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .stat-card {
+        background: var(--bg-input);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 16px 12px;
+        text-align: center;
+      }
+
+      .stat-label {
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-secondary);
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .stat-number {
+        font-size: 1.65rem;
+        font-weight: 900;
+      }
+
+      .stat-number.green {
+        color: var(--spotify-green);
+      }
+      .stat-number.amber {
+        color: var(--warning);
+      }
+
+      .history-list {
+        max-height: 270px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-right: 4px;
+        margin-bottom: 24px;
+      }
+
+      .history-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--bg-input);
+        border: 1px solid var(--border-subtle);
+        padding: 10px 12px;
+        border-radius: var(--radius-md);
+      }
+
+      .history-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .history-idx {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        width: 18px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      .history-thumb {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .history-meta {
+        min-width: 0;
+      }
+
+      .history-title {
+        font-size: 0.88rem;
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .history-artist {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .history-badge {
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .pts-pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 0.75rem;
+        font-weight: 800;
+      }
+
+      .pts-pill.ok {
+        background: rgba(29, 185, 84, 0.16);
+        color: var(--spotify-green);
+      }
+
+      .pts-pill.fail {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+
+      .clip-used {
+        display: block;
+        font-size: 0.65rem;
+        color: var(--text-secondary);
+        margin-top: 2px;
+      }
+
+      /* Toast Notification */
+      .toast-container {
+        position: fixed;
+        top: 76px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 90%;
+        max-width: 440px;
+        pointer-events: none;
+      }
+
+      .toast-msg {
+        padding: 12px 18px;
+        border-radius: var(--radius-md);
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-align: center;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+        animation: fadeUp 0.25s ease;
+      }
+
+      .toast-msg.info {
+        background: #282828;
+        color: #fff;
+        border: 1px solid var(--border-strong);
+      }
+      .toast-msg.error {
+        background: #d93848;
+        color: #fff;
+      }
+      .toast-msg.warning {
+        background: var(--warning);
+        color: #000;
+      }
+      .toast-msg.success {
+        background: var(--spotify-green);
+        color: #000;
+      }
+
+      /* Confetti Particle */
+      .confetti-piece {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        pointer-events: none;
+        z-index: 30;
+        animation: confettiFall 1.1s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      }
+
+      .footer {
+        text-align: center;
+        padding: 16px;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+      }
+
+      /* ==================== RESPONSIVE BREAKPOINTS ==================== */
+      @media (max-width: 600px) {
+        .screen-card {
+          padding: 22px 18px;
+          border-radius: 20px;
+        }
+        .lobby-title {
+          font-size: 1.5rem;
+        }
+        .settings-grid,
+        .options-grid {
+          grid-template-columns: 1fr;
+        }
+        .volume-box {
+          display: none;
+        }
+        .hud-board {
+          padding: 6px 12px;
+          gap: 10px;
+        }
+        .vinyl-container,
+        .album-reveal-img {
+          width: 148px;
+          height: 148px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-wrapper">
+      <!-- Toast Container -->
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- Header Navigation -->
+      <header class="navbar">
+        <div class="navbar-inner">
+          <button
+            type="button"
+            class="brand-btn"
+            onclick="returnToLobby()"
+            title="Kembali ke Menu Utama"
+          >
+            <div class="brand-logo">
+              <!-- Custom Spotify-Style Wave Vector SVG -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="#000000">
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.59 14.42c-.18.3-.56.39-.86.21-2.35-1.44-5.31-1.76-8.8-.96-.34.08-.68-.13-.76-.47-.08-.34.13-.68.47-.76 3.82-.87 7.1-.5 9.74 1.12.3.18.39.56.21.86zm1.22-2.72c-.23.37-.71.49-1.08.26-2.69-1.65-6.79-2.13-9.97-1.16-.42.13-.86-.11-.99-.53-.13-.42.11-.86.53-.99 3.63-1.1 8.15-.57 11.25 1.34.37.23.49.71.26 1.08zm.11-2.83C14.7 8.95 9.38 8.77 6.3 9.71c-.49.15-1.01-.13-1.16-.62-.15-.49.13-1.01.62-1.16 3.54-1.07 9.41-.86 13.12 1.34.44.26.59.83.33 1.27-.26.44-.83.59-1.29.33z"
+                />
+              </svg>
+            </div>
+            <div>
+              <span class="brand-title">GuessMe</span>
+              <span class="brand-subtitle">Music Quiz</span>
+            </div>
+          </button>
+
+          <!-- Live HUD Scoreboard -->
+          <div id="hud-board" class="hud-board">
+            <div class="hud-item">
+              <span class="hud-label">Ronde</span>
+              <span id="hud-round" class="hud-val">1/10</span>
+            </div>
+            <div class="hud-divider"></div>
+            <div class="hud-item">
+              <span class="hud-label">Streak</span>
+              <span id="hud-streak" class="hud-val amber">0🔥</span>
+            </div>
+            <div class="hud-divider"></div>
+            <div class="hud-item">
+              <span class="hud-label">Skor</span>
+              <span id="hud-score" class="hud-val green">0</span>
+            </div>
+          </div>
+
+          <!-- Volume Slider -->
+          <div class="volume-box">
+            <button
+              type="button"
+              onclick="toggleMute()"
+              title="Mute / Unmute"
+              aria-label="Mute"
+            >
+              <svg
+                id="icon-vol-on"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"
+                />
+              </svg>
+              <svg
+                id="icon-vol-off"
+                class="hidden"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#f15e6c"
+                stroke-width="2.2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"
+                />
+              </svg>
+            </button>
+            <input
+              type="range"
+              id="volume-slider"
+              class="volume-slider"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.85"
+              oninput="setVolume(this.value)"
+            />
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-container">
+        <!-- ==================== 1. LOBBY SCREEN ==================== -->
+        <section id="screen-lobby" class="screen-card">
+          <div class="lobby-header">
+            <div class="pill-badge">⚡ Tanpa Login • Audio Langsung Jalan</div>
+            <h1 class="lobby-title">Atur Playlist Tebakanmu</h1>
+            <p class="lobby-desc">
+              Dengarkan klip singkat 5 detik dulu. Makin cepat menebak, makin
+              besar poinnya!
+            </p>
+          </div>
+
+          <!-- Genre Quick Pills -->
+          <div class="form-group">
+            <label class="form-label">Pilih Kategori Cepat</label>
+            <div class="chips-wrap">
+              <button
+                type="button"
+                class="chip-btn active"
+                onclick="selectPreset('Pop Indonesia', this)"
+              >
+                🇮🇩 Pop Indonesia
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                onclick="selectPreset('Top Global Pop', this)"
+              >
+                🔥 Top Global Pop
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                onclick="selectPreset('J-Pop Anime', this)"
+              >
+                🇯🇵 J-Pop &amp; Anime
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                onclick="selectPreset('K-Pop Hits', this)"
+              >
+                🇰🇷 K-Pop
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                onclick="selectPreset('Rock Classics', this)"
+              >
+                🎸 Rock
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                onclick="selectPreset('Hip-Hop Rap', this)"
+              >
+                🎤 Hip-Hop
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                onclick="selectPreset('R&B Soul', this)"
+              >
+                🎷 R&amp;B
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                onclick="selectPreset('Dangdut Koplo', this)"
+              >
+                💃 Dangdut
+              </button>
+            </div>
+          </div>
+
+          <!-- Custom Search Input -->
+          <div class="form-group">
+            <label for="input-query" class="form-label"
+              >Atau Ketik Artis / Genre / Kata Kunci Bebas</label
+            >
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="input-query"
+                class="text-input"
+                value="Pop Indonesia"
+                placeholder="Contoh: Tulus, Sheila On 7, Taylor Swift, Coldplay..."
+              />
+              <button
+                type="button"
+                class="clear-input-btn"
+                onclick="clearSearchInput()"
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+
+          <!-- Year Range & Round Count -->
+          <div class="settings-grid">
+            <div class="setting-box">
+              <label class="form-label">Rentang Tahun Rilis</label>
+              <div class="year-inputs">
+                <input
+                  type="number"
+                  id="input-year-start"
+                  class="year-input"
+                  value="2000"
+                  min="1950"
+                  max="2026"
+                />
+                <span style="color: var(--text-muted); font-weight: 800"
+                  >—</span
+                >
+                <input
+                  type="number"
+                  id="input-year-end"
+                  class="year-input"
+                  value="2026"
+                  min="1950"
+                  max="2026"
+                />
+              </div>
+            </div>
+
+            <div class="setting-box">
+              <label class="form-label">Jumlah Ronde</label>
+              <div class="rounds-grid">
+                <button
+                  type="button"
+                  class="round-btn"
+                  onclick="setRounds(5, this)"
+                >
+                  5
+                </button>
+                <button
+                  type="button"
+                  class="round-btn active"
+                  onclick="setRounds(10, this)"
+                >
+                  10
+                </button>
+                <button
+                  type="button"
+                  class="round-btn"
+                  onclick="setRounds(15, this)"
+                >
+                  15
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scoring Scheme Info -->
+          <div class="rules-banner">
+            <span>⏱️ Skema Poin:</span>
+            <div class="tier-list">
+              <span class="tier-5">5d: 1000</span> •
+              <span class="tier-10">10d: 700</span> •
+              <span class="tier-15">15d: 400</span> •
+              <span class="tier-30">30d: 200</span>
+            </div>
+          </div>
+
+          <!-- Start Button -->
+          <button
+            type="button"
+            id="btn-start"
+            class="primary-cta-btn"
+            onclick="startGame()"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <span>MULAI TEBAK LAGU</span>
+          </button>
+        </section>
+
+        <!-- ==================== 2. GAMEPLAY SCREEN ==================== -->
+        <section id="screen-game" class="screen-card hidden">
+          <!-- Top Stage & Points Info -->
+          <div class="game-top-bar">
+            <span id="stage-badge" class="stage-pill"
+              >Tahap 1 • Klip 5 Detik</span
+            >
+            <span class="potential-pts"
+              >Potensi Poin:
+              <strong id="potential-points">+1000 PTS</strong></span
+            >
+          </div>
+
+          <!-- Mystery Vinyl & Reveal Section -->
+          <div id="turntable-stage" class="turntable-stage">
+            <div class="vinyl-container">
+              <!-- Vinyl Disc -->
+              <div id="vinyl-disc" class="vinyl-disc">
+                <div class="vinyl-label">
+                  <div class="eq-bars">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Decorative Tonearm -->
+              <svg
+                id="tonearm"
+                class="tonearm"
+                viewBox="0 0 60 100"
+                fill="none"
+              >
+                <circle
+                  cx="42"
+                  cy="16"
+                  r="10"
+                  fill="#3a3a3a"
+                  stroke="#666"
+                  stroke-width="2"
+                />
+                <circle cx="42" cy="16" r="4" fill="#1DB954" />
+                <path
+                  d="M42 16 L36 62 L22 82"
+                  stroke="#d4d4d4"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <rect
+                  x="15"
+                  y="78"
+                  width="11"
+                  height="15"
+                  rx="2"
+                  transform="rotate(32 15 78)"
+                  fill="#1DB954"
+                />
+              </svg>
+
+              <!-- Revealed Album Cover -->
+              <img
+                id="revealed-cover"
+                class="album-reveal-img hidden"
+                src=""
+                alt="Album Cover"
+              />
+            </div>
+
+            <!-- Song Reveal Metadata -->
+            <div id="reveal-details" class="reveal-details hidden">
+              <span id="status-tag" class="status-tag win"
+                >Benar! +1000 Poin</span
+              >
+              <h2 id="revealed-title" class="reveal-song-title">Judul Lagu</h2>
+              <p id="revealed-meta" class="reveal-song-meta">
+                Nama Artis • Tahun
+              </p>
+            </div>
+          </div>
+
+          <!-- Audio Player Bar -->
+          <div class="player-panel">
+            <div class="progress-track">
+              <!-- Stage Dividers at 5s (16.6%), 10s (33.3%), 15s (50%) -->
+              <div class="tick-mark" style="left: 16.66%"></div>
+              <div class="tick-mark" style="left: 33.33%"></div>
+              <div class="tick-mark" style="left: 50%"></div>
+              <div
+                id="progress-unlocked"
+                class="progress-unlocked"
+                style="width: 16.66%"
+              ></div>
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+
+            <div class="time-labels">
+              <span id="time-current">0:00</span>
+              <span id="time-limit" class="highlight">Batas Klip: 0:05</span>
+              <span>0:30</span>
+            </div>
+
+            <div class="player-actions">
+              <button
+                type="button"
+                id="btn-play-toggle"
+                class="btn-play-clip"
+                onclick="togglePlayClip()"
+              >
+                <svg
+                  id="icon-play"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg
+                  id="icon-pause"
+                  class="hidden"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                </svg>
+                <span id="lbl-play-btn">Putar Klip (5d)</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-extend"
+                class="btn-extend-clip"
+                onclick="extendDuration()"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+                <span id="lbl-extend">+ Tambah Durasi → 10d (-300 pts)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Multiple Choice Section -->
+          <div id="guess-section">
+            <div class="options-header">
+              <span class="form-label" style="margin-bottom: 0"
+                >Pilih Jawaban (Atau Tekan 1–4):</span
+              >
+              <button type="button" class="skip-link" onclick="skipRound()">
+                Menyerah / Skip
+              </button>
+            </div>
+            <div id="options-grid" class="options-grid"></div>
+          </div>
+
+          <!-- Next Round CTA -->
+          <div id="next-round-wrap" class="next-round-wrap hidden">
+            <button
+              type="button"
+              id="btn-next-round"
+              class="primary-cta-btn"
+              onclick="nextRound()"
+            >
+              <span>LANJUT RONDE BERIKUTNYA</span>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M13 7l5 5m0 0l-5 5m5-5H6"
+                />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== 3. RESULT SCREEN ==================== -->
+        <section id="screen-result" class="screen-card hidden">
+          <div class="lobby-header">
+            <div class="pill-badge">🏆 Permainan Selesai</div>
+            <h2 class="lobby-title">Hasil Akhir</h2>
+            <p id="result-subtitle" class="lobby-desc">
+              Mantap! Telinga musikmu tajam banget.
+            </p>
+          </div>
+
+          <div class="result-stats">
+            <div class="stat-card">
+              <span class="stat-label">Total Skor</span>
+              <span id="final-score" class="stat-number green">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Tebakan Benar</span>
+              <span id="final-correct" class="stat-number">0/10</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Max Streak</span>
+              <span id="final-streak" class="stat-number amber">0🔥</span>
+            </div>
+          </div>
+
+          <label class="form-label">Ringkasan Lagu yang Dimainkan</label>
+          <div id="history-list" class="history-list"></div>
+
+          <button
+            type="button"
+            class="primary-cta-btn"
+            onclick="returnToLobby()"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+            <span>MAIN LAGI DENGAN SETTING BARU</span>
+          </button>
+        </section>
+      </main>
+
+      <footer class="footer">
+        GuessMe • Menggunakan iTunes JSONP Audio Preview • Tanpa API Key &amp;
+        Tanpa Login
+      </footer>
+    </div>
+
+    <!-- Native HTML5 Audio Element -->
+    <audio id="audio-player" preload="auto"></audio>
+
+    <script>
+      /**
+       * ==================== GAME STAGES & STATE ====================
+       */
+      const STAGES = [
+        { duration: 5, points: 1000, label: "Tahap 1 • Klip 5 Detik" },
+        { duration: 10, points: 700, label: "Tahap 2 • Klip 10 Detik" },
+        { duration: 15, points: 400, label: "Tahap 3 • Klip 15 Detik" },
+        { duration: 30, points: 200, label: "Tahap Akhir • Klip 30 Detik" },
+      ];
+
+      const state = {
+        selectedRounds: 10,
+        songPool: [],
+        quizQueue: [],
+        currentRoundIndex: 0,
+        currentStageIndex: 0,
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        correctCount: 0,
+        isRoundAnswered: false,
+        isPlaying: false,
+        history: [],
+        progressInterval: null,
+      };
+
+      const audio = document.getElementById("audio-player");
+      audio.volume = 0.85;
+
+      /**
+       * ==================== TOAST & NAVIGATION HELPERS ====================
+       */
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toast-container");
+        const el = document.createElement("div");
+        el.className = `toast-msg ${type}`;
+        el.textContent = message;
+        container.appendChild(el);
+
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(-8px)";
+          el.style.transition = "all 0.25s ease";
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      function switchScreen(screenId) {
+        ["screen-lobby", "screen-game", "screen-result"].forEach((id) => {
+          document.getElementById(id).classList.add("hidden");
+        });
+        document.getElementById(screenId).classList.remove("hidden");
+
+        const hud = document.getElementById("hud-board");
+        if (screenId === "screen-game") {
+          hud.classList.add("visible");
+        } else {
+          hud.classList.remove("visible");
+        }
+      }
+
+      function selectPreset(query, btn) {
+        document.getElementById("input-query").value = query;
+        document
+          .querySelectorAll(".chip-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+
+      function clearSearchInput() {
+        const inp = document.getElementById("input-query");
+        inp.value = "";
+        inp.focus();
+      }
+
+      function setRounds(num, btn) {
+        state.selectedRounds = num;
+        document
+          .querySelectorAll(".round-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+
+      function setVolume(val) {
+        audio.volume = parseFloat(val);
+        audio.muted = false;
+        updateVolumeIcons();
+      }
+
+      function toggleMute() {
+        audio.muted = !audio.muted;
+        updateVolumeIcons();
+      }
+
+      function updateVolumeIcons() {
+        const on = document.getElementById("icon-vol-on");
+        const off = document.getElementById("icon-vol-off");
+        if (audio.muted || audio.volume === 0) {
+          on.classList.add("hidden");
+          off.classList.remove("hidden");
+        } else {
+          on.classList.remove("hidden");
+          off.classList.add("hidden");
+        }
+      }
+
+      /**
+       * ==================== CORS-FREE ITUNES JSONP LOADER ====================
+       * Using <script> tag injection bypasses Same-Origin / CORS restrictions
+       * completely, even when opened directly from file:// in any browser!
+       */
+      function fetchItunesJSONP(term, limit = 150) {
+        return new Promise((resolve, reject) => {
+          const callbackName =
+            "itunesJsonpCb_" +
+            Date.now() +
+            "_" +
+            Math.floor(Math.random() * 100000);
+          const script = document.createElement("script");
+          let isSettled = false;
+
+          const cleanup = () => {
+            if (window[callbackName]) delete window[callbackName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          };
+
+          const timeoutId = setTimeout(() => {
+            if (!isSettled) {
+              isSettled = true;
+              cleanup();
+              reject(
+                new Error("Request iTunes timeout. Periksa koneksi internet."),
+              );
+            }
+          }, 10000);
+
+          window[callbackName] = (data) => {
+            if (!isSettled) {
+              isSettled = true;
+              clearTimeout(timeoutId);
+              cleanup();
+              resolve(data);
+            }
+          };
+
+          script.onerror = () => {
+            if (!isSettled) {
+              isSettled = true;
+              clearTimeout(timeoutId);
+              cleanup();
+              reject(new Error("Gagal memuat skrip dari iTunes API."));
+            }
+          };
+
+          const encodedTerm = encodeURIComponent(term);
+          script.src = `https://itunes.apple.com/search?term=${encodedTerm}&media=music&entity=song&limit=${limit}&callback=${callbackName}`;
+          document.body.appendChild(script);
+        });
+      }
+
+      function processTracks(rawResults, yearStart, yearEnd, seenSet) {
+        const valid = [];
+        for (const item of rawResults) {
+          if (!item.previewUrl || !item.trackName || !item.artistName) continue;
+
+          const releaseYear = item.releaseDate
+            ? new Date(item.releaseDate).getFullYear()
+            : null;
+          if (releaseYear && (releaseYear < yearStart || releaseYear > yearEnd))
+            continue;
+
+          // Normalize title to prevent duplicate live/remix versions
+          const normalizedTitle = item.trackName
+            .toLowerCase()
+            .replace(/\(.*?\)|\[.*?\]/g, "")
+            .trim();
+          const uniqueKey = `${normalizedTitle}__${item.artistName.toLowerCase()}`;
+          if (seenSet.has(uniqueKey)) continue;
+          seenSet.add(uniqueKey);
+
+          valid.push({
+            id: item.trackId,
+            title: item.trackName,
+            artist: item.artistName,
+            year: releaseYear || "N/A",
+            previewUrl: item.previewUrl,
+            artwork: item.artworkUrl100
+              ? item.artworkUrl100.replace("100x100bb", "400x400bb")
+              : "https://placehold.co/400x400/181818/1DB954?text=Music",
+          });
+        }
+        return valid;
+      }
+
+      async function startGame() {
+        const query = document.getElementById("input-query").value.trim();
+        const yearStart =
+          parseInt(document.getElementById("input-year-start").value, 10) ||
+          1950;
+        const yearEnd =
+          parseInt(document.getElementById("input-year-end").value, 10) || 2026;
+
+        if (!query) {
+          showToast(
+            "Masukkan genre, artis, atau kata kunci lagu dulu!",
+            "warning",
+          );
+          return;
+        }
+        if (yearStart > yearEnd) {
+          showToast(
+            "Tahun awal tidak boleh lebih besar dari tahun akhir!",
+            "error",
+          );
+          return;
+        }
+
+        const startBtn = document.getElementById("btn-start");
+        const originalHTML = startBtn.innerHTML;
+        startBtn.disabled = true;
+        startBtn.innerHTML = `<span class="spinner"></span><span>Mencari Lagu...</span>`;
+
+        try {
+          const seenSet = new Set();
+          const primaryData = await fetchItunesJSONP(query, 160);
+          let tracks = processTracks(
+            primaryData.results || [],
+            yearStart,
+            yearEnd,
+            seenSet,
+          );
+
+          // Fallback strategy: if strict year filter leaves fewer than 8 tracks, query with mid-year appended
+          if (tracks.length < 8) {
+            const midYear = Math.floor((yearStart + yearEnd) / 2);
+            const fallbackData = await fetchItunesJSONP(
+              `${query} ${midYear}`,
+              120,
+            );
+            const extraTracks = processTracks(
+              fallbackData.results || [],
+              yearStart,
+              yearEnd,
+              seenSet,
+            );
+            tracks = tracks.concat(extraTracks);
+          }
+
+          if (tracks.length < 4) {
+            showToast(
+              `Hanya ditemukan ${tracks.length} lagu untuk "${query}" (${yearStart}-${yearEnd}). Coba perluas tahun!`,
+              "error",
+            );
+            return;
+          }
+
+          state.songPool = shuffleArray(tracks);
+          const actualRounds = Math.min(
+            state.selectedRounds,
+            state.songPool.length,
+          );
+          state.quizQueue = state.songPool.slice(0, actualRounds);
+          state.currentRoundIndex = 0;
+          state.score = 0;
+          state.streak = 0;
+          state.maxStreak = 0;
+          state.correctCount = 0;
+          state.history = [];
+
+          if (actualRounds < state.selectedRounds) {
+            showToast(
+              `Ditemukan ${actualRounds} lagu yang cocok untuk dimainkan.`,
+              "info",
+            );
+          }
+
+          switchScreen("screen-game");
+          loadRound();
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || "Gagal mengambil data lagu.", "error");
+        } finally {
+          startBtn.disabled = false;
+          startBtn.innerHTML = originalHTML;
+        }
+      }
+
+      function shuffleArray(list) {
+        const arr = [...list];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      /**
+       * ==================== ROUND & AUDIO PLAYBACK ENGINE ====================
+       */
+      function loadRound() {
+        stopAudio(true);
+        state.currentStageIndex = 0;
+        state.isRoundAnswered = false;
+
+        const currentSong = state.quizQueue[state.currentRoundIndex];
+        const totalRounds = state.quizQueue.length;
+
+        // Update HUD
+        document.getElementById("hud-round").textContent =
+          `${state.currentRoundIndex + 1}/${totalRounds}`;
+        document.getElementById("hud-streak").textContent = `${state.streak}🔥`;
+        document.getElementById("hud-score").textContent =
+          state.score.toLocaleString("id-ID");
+
+        // Reset Vinyl & Reveal UI
+        document.getElementById("vinyl-disc").classList.remove("hidden");
+        document.getElementById("tonearm").classList.remove("hidden");
+        document.getElementById("revealed-cover").classList.add("hidden");
+        document.getElementById("reveal-details").classList.add("hidden");
+        document.getElementById("guess-section").classList.remove("hidden");
+        document.getElementById("next-round-wrap").classList.add("hidden");
+
+        // Generate 4 Multiple Choice Options
+        const distractors = shuffleArray(
+          state.songPool.filter((s) => s.id !== currentSong.id),
+        ).slice(0, 3);
+
+        const options = shuffleArray([currentSong, ...distractors]);
+        const grid = document.getElementById("options-grid");
+        grid.innerHTML = "";
+
+        options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.songId = opt.id;
+          btn.dataset.keyNum = idx + 1;
+          btn.onclick = () => submitAnswer(opt.id);
+          btn.innerHTML = `
+                <span class="choice-key">${idx + 1}</span>
+                <div class="choice-info">
+                    <span class="choice-title">${escapeHTML(opt.title)}</span>
+                    <span class="choice-artist">${escapeHTML(opt.artist)}</span>
+                </div>
+            `;
+          grid.appendChild(btn);
+        });
+
+        // Preload audio source
+        audio.src = currentSong.previewUrl;
+        audio.load();
+
+        updateStageUI();
+        playClipFromStart();
+      }
+
+      function updateStageUI() {
+        const stage = STAGES[state.currentStageIndex];
+        const nextStage = STAGES[state.currentStageIndex + 1];
+
+        document.getElementById("stage-badge").textContent = stage.label;
+        document.getElementById("potential-points").textContent =
+          `+${stage.points} PTS`;
+
+        const activeDur = state.isRoundAnswered ? 30 : stage.duration;
+        document.getElementById("time-limit").textContent =
+          state.isRoundAnswered
+            ? "Preview Penuh: 0:30"
+            : `Batas Klip: 0:${activeDur.toString().padStart(2, "0")}`;
+
+        document.getElementById("progress-unlocked").style.width =
+          `${(activeDur / 30) * 100}%`;
+        updatePlayButtonLabel();
+
+        const extendBtn = document.getElementById("btn-extend");
+        if (nextStage && !state.isRoundAnswered) {
+          extendBtn.classList.remove("hidden");
+          const diff = stage.points - nextStage.points;
+          document.getElementById("lbl-extend").textContent =
+            `+ Tambah Durasi → ${nextStage.duration}d (-${diff} pts)`;
+        } else {
+          extendBtn.classList.add("hidden");
+        }
+      }
+
+      function updatePlayButtonLabel() {
+        const dur = state.isRoundAnswered
+          ? 30
+          : STAGES[state.currentStageIndex].duration;
+        const lbl = document.getElementById("lbl-play-btn");
+        const iconPlay = document.getElementById("icon-play");
+        const iconPause = document.getElementById("icon-pause");
+        const btn = document.getElementById("btn-play-toggle");
+
+        if (state.isPlaying) {
+          lbl.textContent = `Jeda (${dur}d)`;
+          iconPlay.classList.add("hidden");
+          iconPause.classList.remove("hidden");
+          btn.classList.add("pulsing");
+        } else {
+          lbl.textContent = `Putar Klip (${dur}d)`;
+          iconPlay.classList.remove("hidden");
+          iconPause.classList.add("hidden");
+          btn.classList.remove("pulsing");
+        }
+      }
+
+      function togglePlayClip() {
+        if (state.isPlaying) {
+          stopAudio(false);
+        } else {
+          playClipFromStart();
+        }
+      }
+
+      function playClipFromStart() {
+        clearInterval(state.progressInterval);
+        const maxDur = state.isRoundAnswered
+          ? 30
+          : STAGES[state.currentStageIndex].duration;
+
+        try {
+          audio.currentTime = 0;
+        } catch (e) {
+          // Ignore if metadata not yet ready
+        }
+
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              state.isPlaying = true;
+              setTurntableAnimation(true);
+              updatePlayButtonLabel();
+            })
+            .catch((err) => {
+              console.warn("Autoplay prevented or audio error:", err);
+              state.isPlaying = false;
+              setTurntableAnimation(false);
+              updatePlayButtonLabel();
+              showToast('Klik tombol "Putar Klip" untuk memutar lagu.', "info");
+            });
+        }
+
+        state.progressInterval = setInterval(() => {
+          if (!state.isPlaying) return;
+          const current = audio.currentTime;
+          const pct = Math.min((current / 30) * 100, 100);
+
+          document.getElementById("progress-fill").style.width = `${pct}%`;
+          document.getElementById("time-current").textContent =
+            `0:${Math.floor(current).toString().padStart(2, "0")}`;
+
+          if (current >= maxDur || audio.ended) {
+            stopAudio(false);
+            document.getElementById("progress-fill").style.width =
+              `${(maxDur / 30) * 100}%`;
+            document.getElementById("time-current").textContent =
+              `0:${maxDur.toString().padStart(2, "0")}`;
+          }
+        }, 45);
+      }
+
+      function stopAudio(resetBar = false) {
+        clearInterval(state.progressInterval);
+        audio.pause();
+        state.isPlaying = false;
+        setTurntableAnimation(false);
+        updatePlayButtonLabel();
+
+        if (resetBar) {
+          document.getElementById("progress-fill").style.width = "0%";
+          document.getElementById("time-current").textContent = "0:00";
+        }
+      }
+
+      function setTurntableAnimation(active) {
+        const disc = document.getElementById("vinyl-disc");
+        const arm = document.getElementById("tonearm");
+        if (active) {
+          disc.classList.add("playing");
+          arm.classList.add("active");
+        } else {
+          disc.classList.remove("playing");
+          arm.classList.remove("active");
+        }
+      }
+
+      function extendDuration() {
+        if (state.isRoundAnswered) return;
+        if (state.currentStageIndex < STAGES.length - 1) {
+          state.currentStageIndex++;
+          updateStageUI();
+          playClipFromStart();
+        }
+      }
+
+      /**
+       * ==================== ANSWER SUBMISSION & REVEAL ====================
+       */
+      function submitAnswer(selectedId) {
+        if (state.isRoundAnswered) return;
+        state.isRoundAnswered = true;
+
+        const currentSong = state.quizQueue[state.currentRoundIndex];
+        const isCorrect = Number(selectedId) === Number(currentSong.id);
+        const currentStage = STAGES[state.currentStageIndex];
+
+        let earnedPoints = 0;
+        if (isCorrect) {
+          const streakBonus = state.streak * 50;
+          earnedPoints = currentStage.points + streakBonus;
+          state.score += earnedPoints;
+          state.streak++;
+          state.correctCount++;
+          if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+          spawnConfetti();
+        } else {
+          state.streak = 0;
+        }
+
+        state.history.push({
+          song: currentSong,
+          isCorrect,
+          earnedPoints,
+          stageUsed: currentStage.duration,
+        });
+
+        // Style choice buttons
+        document.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.disabled = true;
+          const btnId = Number(btn.dataset.songId);
+          if (btnId === Number(currentSong.id)) {
+            btn.classList.add("correct");
+          } else if (btnId === Number(selectedId) && !isCorrect) {
+            btn.classList.add("wrong");
+          } else {
+            btn.classList.add("dimmed");
+          }
+        });
+
+        revealRoundResult(isCorrect, earnedPoints);
+      }
+
+      function skipRound() {
+        if (!state.isRoundAnswered) {
+          submitAnswer(-1);
+        }
+      }
+
+      function revealRoundResult(isCorrect, earnedPoints) {
+        const currentSong = state.quizQueue[state.currentRoundIndex];
+
+        // Update HUD
+        document.getElementById("hud-streak").textContent = `${state.streak}🔥`;
+        document.getElementById("hud-score").textContent =
+          state.score.toLocaleString("id-ID");
+
+        // Swap Vinyl with Album Cover
+        document.getElementById("vinyl-disc").classList.add("hidden");
+        document.getElementById("tonearm").classList.add("hidden");
+
+        const coverImg = document.getElementById("revealed-cover");
+        coverImg.src = currentSong.artwork;
+        coverImg.onerror = () => {
+          coverImg.src =
+            "https://placehold.co/400x400/181818/1DB954?text=Music";
+        };
+        coverImg.classList.remove("hidden");
+
+        // Show Track Title & Status Tag
+        const statusTag = document.getElementById("status-tag");
+        if (isCorrect) {
+          statusTag.className = "status-tag win";
+          statusTag.textContent = `Benar! +${earnedPoints} Poin`;
+        } else {
+          statusTag.className = "status-tag lose";
+          statusTag.textContent = "Kurang Tepat • +0 Poin";
+        }
+
+        document.getElementById("revealed-title").textContent =
+          currentSong.title;
+        document.getElementById("revealed-meta").textContent =
+          `${currentSong.artist} • ${currentSong.year}`;
+        document.getElementById("reveal-details").classList.remove("hidden");
+
+        // Unlock full 30s preview
+        updateStageUI();
+        if (!state.isPlaying) {
+          playClipFromStart();
+        }
+
+        // Show Next Button
+        const nextBtn = document.getElementById("btn-next-round");
+        nextBtn.querySelector("span").textContent =
+          state.currentRoundIndex >= state.quizQueue.length - 1
+            ? "LIHAT HASIL AKHIR"
+            : "LANJUT RONDE BERIKUTNYA";
+        document.getElementById("next-round-wrap").classList.remove("hidden");
+      }
+
+      function nextRound() {
+        state.currentRoundIndex++;
+        if (state.currentRoundIndex < state.quizQueue.length) {
+          loadRound();
+        } else {
+          showFinalResults();
+        }
+      }
+
+      function spawnConfetti() {
+        const container = document.getElementById("turntable-stage");
+        const colors = ["#1DB954", "#1ed760", "#ffffff", "#ffa42b", "#38bdf8"];
+        for (let i = 0; i < 26; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.left = `${15 + Math.random() * 70}%`;
+          piece.style.top = `${10 + Math.random() * 30}%`;
+          piece.style.animationDelay = `${Math.random() * 0.25}s`;
+          container.appendChild(piece);
+          setTimeout(() => piece.remove(), 1400);
+        }
+      }
+
+      /**
+       * ==================== FINAL RESULT SCREEN ====================
+       */
+      function showFinalResults() {
+        stopAudio(true);
+        switchScreen("screen-result");
+
+        const total = state.quizQueue.length;
+        document.getElementById("final-score").textContent =
+          state.score.toLocaleString("id-ID");
+        document.getElementById("final-correct").textContent =
+          `${state.correctCount}/${total}`;
+        document.getElementById("final-streak").textContent =
+          `${state.maxStreak}🔥`;
+
+        const accuracy = (state.correctCount / total) * 100;
+        let subtitle = "Lumayan! Yuk coba kategori lain biar makin jago.";
+        if (accuracy === 100)
+          subtitle = "SEMPURNA! Kamu kamus musik berjalan! 🏆";
+        else if (accuracy >= 70)
+          subtitle = "Keren banget! Telinga musikmu tajam! 🎧";
+        else if (accuracy >= 40)
+          subtitle = "Cukup bagus! Banyak lagu berhasil ketebak.";
+        document.getElementById("result-subtitle").textContent = subtitle;
+
+        const list = document.getElementById("history-list");
+        list.innerHTML = "";
+
+        state.history.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "history-row";
+          row.innerHTML = `
+                <div class="history-left">
+                    <span class="history-idx">${idx + 1}</span>
+                    <img src="${item.song.artwork}" onerror="this.src='https://placehold.co/100x100/181818/1DB954?text=♪'" class="history-thumb" alt="Cover">
+                    <div class="history-meta">
+                        <div class="history-title">${escapeHTML(item.song.title)}</div>
+                        <div class="history-artist">${escapeHTML(item.song.artist)} (${item.song.year})</div>
+                    </div>
+                </div>
+                <div class="history-badge">
+                    ${
+                      item.isCorrect
+                        ? `<span class="pts-pill ok">+${item.earnedPoints}</span><span class="clip-used">Klip ${item.stageUsed}d</span>`
+                        : `<span class="pts-pill fail">Skip/Salah</span>`
+                    }
+                </div>
+            `;
+          list.appendChild(row);
+        });
+      }
+
+      function returnToLobby() {
+        stopAudio(true);
+        switchScreen("screen-lobby");
+      }
+
+      function escapeHTML(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // Keyboard shortcuts: 1-4 for options, Space to replay clip, Enter for next round
+      document.addEventListener("keydown", (e) => {
+        const gameScreen = document.getElementById("screen-game");
+        if (gameScreen.classList.contains("hidden")) return;
+
+        if (!state.isRoundAnswered && ["1", "2", "3", "4"].includes(e.key)) {
+          const btn = document.querySelector(
+            `.choice-btn[data-key-num="${e.key}"]`,
+          );
+          if (btn) btn.click();
+        } else if (state.isRoundAnswered && e.key === "Enter") {
+          nextRound();
+        }
+      });
+    </script>
+  </body>
+</html>
